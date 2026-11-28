@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Cotações</title>
+
+    <style>
+        :root {
+            --azul: #172B4D;
+            --azul-claro: #28466F;
+            --creme: #F6F0E3;
+            --amarelo: #F2C14E;
+            --branco: #FFFFFF;
+            --texto: #283348;
+            --cinza: #737B89;
+            --borda: #E4DCCB;
+            --verde: #DCEBDD;
+            --vermelho: #F5DEDA;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--creme);
+            color: var(--texto);
+        }
+
+        .topo {
+            background: var(--azul);
+            color: var(--branco);
+            padding: 35px 20px;
+        }
+
+        .topo-conteudo {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .marca {
+            color: var(--amarelo);
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .topo h1 {
+            margin: 12px 0;
+            font-size: clamp(28px, 5vw, 42px);
+        }
+
+        .topo p {
+            margin: 0;
+            color: #D8E1ED;
+            line-height: 1.6;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .titulo-secao {
+            margin: 0 0 20px;
+            color: var(--azul);
+            font-size: 24px;
+        }
+
+        .cotacoes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .cotacao-card {
+            background: var(--branco);
+            border: 1px solid var(--borda);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 5px 15px rgba(23, 43, 77, .05);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .cotacao-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(23, 43, 77, .09);
+        }
+
+        .moeda {
+            color: var(--azul);
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .valor {
+            margin-top: 15px;
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--azul);
+            overflow-wrap: anywhere;
+        }
+
+        .valor-destaque {
+            display: inline-block;
+            background: var(--amarelo);
+            border-radius: 8px;
+            padding: 4px 8px;
+        }
+
+        .descricao-card {
+            margin-top: 10px;
+            color: var(--cinza);
+            font-size: 13px;
+        }
+
+        .mensagem {
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .ok {
+            background: var(--verde);
+            border: 1px solid #C4DDC7;
+        }
+
+        .erro {
+            background: var(--vermelho);
+            border: 1px solid #EBC8C2;
+            color: #813D38;
+        }
+
+        .ok strong {
+            color: var(--azul);
+        }
+
+        .acoes {
+            margin: 25px 0 35px;
+        }
+
+        .botao {
+            display: inline-block;
+            padding: 14px 22px;
+            border-radius: 12px;
+            background: var(--amarelo);
+            color: var(--azul);
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .botao:hover {
+            background: #E5B53D;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(23, 43, 77, .1);
+        }
+
+        .historico-card {
+            background: var(--branco);
+            border: 1px solid var(--borda);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 5px 15px rgba(23, 43, 77, .05);
+        }
+
+        .historico-cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .historico-cabecalho h2 {
+            margin: 0;
+            color: var(--azul);
+        }
+
+        .historico-cabecalho p {
+            margin: 8px 0 0;
+            color: var(--cinza);
+            font-size: 14px;
+        }
+
+        .tabela-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        thead {
+            background: var(--azul);
+            color: var(--branco);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            font-size: 14px;
+            letter-spacing: .3px;
+        }
+
+        td {
+            border-bottom: 1px solid var(--borda);
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #FAF6ED;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .par {
+            display: inline-block;
+            background: var(--creme);
+            color: var(--azul);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-weight: bold;
+        }
+
+        #status-historico {
+            color: var(--cinza);
+            padding: 20px 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--cinza);
+            padding: 30px 20px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 750px) {
+            .cotacoes {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                margin: 22px auto;
+            }
+
+            .historico-card {
+                padding: 17px;
+            }
+
+            .topo {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topo">
+        <div class="topo-conteudo">
+            <span class="marca">Finance Dashboard</span>
+            <h1>Painel de Cotações</h1>
+            <p>
+                Acompanhe as cotações das principais moedas
+                e consulte o histórico de atualizações.
+            </p>
+        </div>
+    </header>
+
+    <main>
+
+        {% if sucesso %}
+
+            {% if registros %}
+
+                <section>
+                    <h2 class="titulo-secao">Cotações atualizadas</h2>
+
+                    <div class="cotacoes">
+
+                        {% for registro in registros %}
+
+                            <div class="cotacao-card">
+
+                                <div class="moeda">
+                                    {{ registro.moeda_origem }}/{{ registro.moeda_destino }}
+                                </div>
+
+                                <div class="valor">
+                                    <span class="valor-destaque">
+                                        R$ {{ registro.valor }}
+                                    </span>
+                                </div>
+
+                                <div class="descricao-card">
+                                    Cotação registrada com sucesso
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+                </section>
+
+            {% elif registro %}
+
+                <section>
+                    <h2 class="titulo-secao">Cotação atualizada</h2>
+
+                    <div class="cotacoes">
+
+                        <div class="cotacao-card">
+
+                            <div class="moeda">
+                                {{ registro.moeda_origem }}/{{ registro.moeda_destino }}
+                            </div>
+
+                            <div class="valor">
+                                <span class="valor-destaque">
+                                    R$ {{ registro.valor }}
+                                </span>
+                            </div>
+
+                            <div class="descricao-card">
+                                Cotação registrada com sucesso
+                            </div>
+
+                        </div>
+
+                    </div>
+                </section>
+
+            {% endif %}
+
+        {% elif erro %}
+
+            <div class="mensagem erro">
+                <strong>Não foi possível consultar.</strong><br>
+                {{ erro }}
+            </div>
+
+        {% endif %}
+
+        <div class="acoes">
+            <a href="{% url 'consultar' %}" class="botao">
+                ↻ Consultar novamente
+            </a>
+        </div>
+
+        <section class="historico-card">
+
+            <div class="historico-cabecalho">
+                <div>
+                    <h2>Histórico de consultas</h2>
+                    <p>Confira os valores registrados anteriormente.</p>
+                </div>
+            </div>
+
+            <p id="status-historico">
+                Carregando histórico...
+            </p>
+
+            <div class="tabela-container">
+
+                <table id="tabela-historico" hidden>
+
+                    <thead>
+                        <tr>
+                            <th>Par</th>
+                            <th>Valor</th>
+                            <th>Data/Hora</th>
+                        </tr>
+                    </thead>
+
+                    <tbody></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Painel de Cotações · Acompanhamento de moedas
+    </footer>
+
+    <script>
+        const status = document.getElementById('status-historico');
+        const tabela = document.getElementById('tabela-historico');
+        const corpo = tabela.querySelector('tbody');
+
+        fetch('/api/historico/')
+            .then(function (resposta) {
+                if (!resposta.ok) {
+                    throw new Error('HTTP ' + resposta.status);
+                }
+
+                return resposta.json();
+            })
+            .then(function (registros) {
+
+                if (registros.length === 0) {
+                    status.textContent =
+                        'Nenhuma consulta registrada ainda.';
+                    return;
+                }
+
+                registros.forEach(function (r) {
+
+                    const linha = document.createElement('tr');
+
+                    const dados = [
+                        r.moeda_origem + '/' + r.moeda_destino,
+                        'R$ ' + r.valor,
+                        new Date(
+                            r.data_hora_consulta
+                        ).toLocaleString('pt-BR')
+                    ];
+
+                    dados.forEach(function (texto, indice) {
+
+                        const celula = document.createElement('td');
+
+                        if (indice === 0) {
+                            const etiqueta =
+                                document.createElement('span');
+
+                            etiqueta.className = 'par';
+                            etiqueta.textContent = texto;
+
+                            celula.appendChild(etiqueta);
+
+                        } else {
+                            celula.textContent = texto;
+                        }
+
+                        linha.appendChild(celula);
+                    });
+
+                    corpo.appendChild(linha);
+                });
+
+                status.hidden = true;
+                tabela.hidden = false;
+            })
+            .catch(function (erro) {
+
+                status.textContent =
+                    'Não foi possível carregar o histórico. ' +
+                    'Verifique sua conexão.';
+
+                console.error(
+                    'Falha ao buscar histórico:',
+                    erro
+                );
+            });
+    </script>
+
+</body>
+</html>
